@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CubeMentor - Interactive Rubik's Learning Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            300: '#f0abfc',
+                            400: '#e879f9',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            700: '#a21caf',
+                            800: '#86198f',
+                            900: '#701a75',
+                        }
+                    },
+                    fontFamily: {
+                        'display': ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                        'body': ['"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .cube-face {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: #333;
+            padding: 2px;
+            border-radius: 4px;
+        }
+        .sticker {
+            aspect-ratio: 1;
+            border-radius: 2px;
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+        .sticker.W { background: #ffffff; }
+        .sticker.Y { background: #ffd700; }
+        .sticker.G { background: #00ff00; }
+        .sticker.B { background: #0000ff; }
+        .sticker.O { background: #ff8c00; }
+        .sticker.R { background: #ff0000; }
+        
+        .cube-net {
+            display: grid;
+            grid-template-columns: repeat(12, 30px);
+            grid-template-rows: repeat(9, 30px);
+            gap: 2px;
+        }
+        
+        @keyframes pulse-success {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .success-pulse {
+            animation: pulse-success 1s ease-in-out 3;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-primary-50 via-white to-secondary-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
+                    🎲 CubeMentor
+                </h1>
+                <div class="flex gap-4">
+                    <button id="health-check" class="text-sm text-gray-600 hover:text-primary-600">
+                        <i data-feather="activity" class="w-4 h-4 inline"></i>
+                        <span id="health-status">Checking...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <section class="text-center mb-12 slide-in">
+            <h1 class="text-6xl font-bold bg-gradient-to-r from-primary-600 via-purple-600 to-secondary-600 bg-clip-text text-transparent mb-4">
+                CubeMentor
+            </h1>
+            <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                Master the Rubik's Cube with our interactive solver. Powered by advanced Python algorithms!
+            </p>
+        </section>
+
+        <!-- Main Cube Interface -->
+        <section class="max-w-6xl mx-auto mb-12">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Cube Visualization -->
+                <div class="bg-white rounded-2xl p-6 shadow-xl">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <i data-feather="box" class="text-primary-600"></i>
+                        Virtual Cube
+                    </h2>
+                    
+                    <div id="cube-display" class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-6 min-h-[400px] flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">🎲</div>
+                            <p class="text-gray-600">Click "New Cube" to start</p>
+                        </div>
+                    </div>
+                    
+                    <div id="solved-badge" class="mt-4 text-center hidden">
+                        <div class="inline-flex items-center gap-2 bg-green-100 text-green-800 px-4 py-2 rounded-full success-pulse">
+                            <i data-feather="check-circle" class="w-5 h-5"></i>
+                            <span class="font-semibold">Cube Solved! 🎉</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls Panel -->
+                <div class="space-y-6">
+                    <!-- Cube Controls -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Cube Controls</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="new-cube-btn" class="bg-primary-500 hover:bg-primary-600 text-white px-4 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-md">
+                                <i data-feather="plus" class="inline w-4 h-4 mr-2"></i>
+                                New Cube
+                            </button>
+                            <button id="reset-cube-btn" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-md" disabled>
+                                <i data-feather="refresh-cw" class="inline w-4 h-4 mr-2"></i>
+                                Reset
+                            </button>
+                            <button id="scramble-btn" class="bg-secondary-500 hover:bg-secondary-600 text-white px-4 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-md" disabled>
+                                <i data-feather="shuffle" class="inline w-4 h-4 mr-2"></i>
+                                Scramble
+                            </button>
+                            <button id="solve-btn" class="bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-md" disabled>
+                                <i data-feather="zap" class="inline w-4 h-4 mr-2"></i>
+                                Solve
+                            </button>
+                        </div>
+                        
+                        <div id="scramble-options" class="mt-4 hidden">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Scramble Complexity</label>
+                            <input type="range" id="scramble-moves" min="5" max="25" value="10" class="w-full">
+                            <div class="text-center text-sm text-gray-600 mt-1">
+                                <span id="scramble-moves-display">10</span> moves
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Move Controls -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Manual Moves</h3>
+                        <div class="grid grid-cols-6 gap-2" id="move-buttons">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                        <div class="mt-4 text-sm text-gray-600">
+                            <p><strong>Notation:</strong> R=Right, L=Left, U=Up, D=Down, F=Front, B=Back</p>
+                            <p><strong>Prime ('):</strong> Counter-clockwise rotation</p>
+                        </div>
+                    </div>
+
+                    <!-- Solution Display -->
+                    <div id="solution-panel" class="bg-white rounded-2xl p-6 shadow-xl hidden">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <i data-feather="cpu" class="text-green-600"></i>
+                            Solution
+                        </h3>
+                        <div id="solution-content" class="space-y-3">
+                            <!-- Solution will be displayed here -->
+                        </div>
+                    </div>
+
+                    <!-- Status Messages -->
+                    <div id="status-message" class="bg-blue-50 border border-blue-200 rounded-xl p-4 hidden">
+                        <div class="flex items-start gap-3">
+                            <i data-feather="info" class="text-blue-600 flex-shrink-0 mt-0.5"></i>
+                            <p id="status-text" class="text-blue-800 text-sm"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="grid md:grid-cols-3 gap-8 mb-16">
+            <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center mb-4">
+                    <i data-feather="code" class="text-primary-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Python Powered</h3>
+                <p class="text-gray-600">Built with our custom Python solver using BFS algorithm and state space exploration.</p>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center mb-4">
+                    <i data-feather="cpu" class="text-secondary-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Real-Time Solving</h3>
+                <p class="text-gray-600">Instant solutions for simple scrambles with detailed move-by-move breakdown.</p>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center mb-4">
+                    <i data-feather="book-open" class="text-primary-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Educational</h3>
+                <p class="text-gray-600">Learn algorithms, notation, and solving strategies step by step.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-white py-8 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400">
+                Built By ❤️ Foncy Expertise in AI workflows
+            </p>
+            <p class="text-gray-500 text-sm mt-2">
+                CubeMentor © 2024 - Educational Project
+            </p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        feather.replace();
+    </script>
+</body>
+</html>
